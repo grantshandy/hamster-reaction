@@ -3,8 +3,9 @@
     import Webcam from "./Webcam.svelte";
     import { onMount } from "svelte";
     import type { FaceExpressions } from "face-api.js";
+    import { calculateUrl } from "../expressions";
 
-    const DETECTION_GAP = 250;
+    const DETECTION_GAP = 400;
 
     let canvas: HTMLCanvasElement | null = $state(null);
 
@@ -28,6 +29,11 @@
 <Webcam bind:canvas />
 
 {#if detection}
+    <img
+        src={`/expressions/${calculateUrl(detection.expressions)}`}
+        alt="you as a hamster"
+    />
+
     {#each detection.expressions.asSortedArray() as foo}
         <p>{foo.expression}: {Math.floor(foo.probability * 100)}%</p>
     {/each}
