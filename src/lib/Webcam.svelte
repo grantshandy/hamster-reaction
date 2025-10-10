@@ -1,14 +1,19 @@
 <script lang="ts">
     import { onMount } from "svelte";
 
+    let {
+        canvas = $bindable(),
+        hidden = $bindable(),
+        error = $bindable(),
+    }: {
+        canvas: HTMLCanvasElement | null;
+        hidden: boolean;
+        error: string | null;
+    } = $props();
+
+    const SIZE = 320;
+
     let video: HTMLVideoElement;
-    let { canvas = $bindable() }: { canvas: HTMLCanvasElement | null } =
-        $props();
-
-    const width = 640;
-    const height = 480;
-
-    let error: string | null = $state(null);
 
     onMount(() => {
         if (!canvas) {
@@ -21,7 +26,7 @@
 
         navigator.mediaDevices
             .getUserMedia({
-                video: { width, height },
+                video: { width: SIZE, height: SIZE },
             })
             .then((s) => {
                 stream = s;
@@ -54,7 +59,7 @@
                 return;
             }
 
-            ctx.drawImage(video, 0, 0, width, height);
+            ctx.drawImage(video, 0, 0, SIZE, SIZE);
             requestAnimationFrame(drawFrame);
         };
 
@@ -67,25 +72,13 @@
     });
 </script>
 
-{#if error}
-    <div role="alert" class="alert alert-error">
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-6 w-6 shrink-0 stroke-current"
-            fill="none"
-            viewBox="0 0 24 24"
-        >
-            <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-        </svg>
-        <span>Error: {error}</span>
-    </div>
-{/if}
-
-<canvas bind:this={canvas} {width} {height}></canvas>
-
-<video bind:this={video} style="display: none;" {width} {height} muted></video>
+<div>
+    <canvas bind:this={canvas} width={SIZE} height={SIZE} class:hidden></canvas>
+    <video
+        bind:this={video}
+        style="display: none;"
+        width={SIZE}
+        height={SIZE}
+        muted
+    ></video>
+</div>

@@ -1,24 +1,44 @@
 <script lang="ts">
-    import * as faceapi from "face-api.js";
-    import Webcam from "./Webcam.svelte";
     import { onMount } from "svelte";
-    import type { FaceExpressions } from "face-api.js";
-    import { calculateUrl } from "../expressions";
+    import Webcam from "./Webcam.svelte";
 
-    const DETECTION_GAP = 400;
+    import * as faceapi from "face-api.js";
+    import type { FaceExpressions } from "face-api.js";
+
+    const DETECTION_GAP = 250;
+    const CONFIDENCE_THRESHOLD = 0.7;
+
+    let { error = $bindable() }: { error: string | null } = $props();
 
     let canvas: HTMLCanvasElement | null = $state(null);
+    let url: string | null = $state(null);
+    let hidden: boolean = $state(true);
 
-    let detection: { expressions: FaceExpressions } | null = $state(null);
+    const calculateUrl = (expression: FaceExpressions): string => {
+        const list = expression.asSortedArray();
+
+        return `${list[0].expression}/${list[1].expression}.jpg`;
+    };
 
     const run = async () => {
         if (!canvas) {
             return;
         }
 
-        detection =
-            (await faceapi.detectSingleFace(canvas).withFaceExpressions()) ??
-            null;
+        const detection = await faceapi
+            .detectSingleFace(canvas)
+            .withFaceExpressions();
+
+        if (detection) {
+            const [topExpression] = detection.expressions.asSortedArray();
+
+            if (
+                url == null ||
+                topExpression.probability > CONFIDENCE_THRESHOLD
+            ) {
+                url = calculateUrl(detection.expressions);
+            }
+        }
 
         setTimeout(run, DETECTION_GAP);
     };
@@ -26,15 +46,26 @@
     onMount(run);
 </script>
 
-<Webcam bind:canvas />
-
-{#if detection}
-    <img
-        src={`/expressions/${calculateUrl(detection.expressions)}`}
-        alt="you as a hamster"
-    />
-
-    {#each detection.expressions.asSortedArray() as foo}
-        <p>{foo.expression}: {Math.floor(foo.probability * 100)}%</p>
-    {/each}
+{#if url}
+    <img src={`expressions/${url}`} alt="you as a hamster" />
+{:else}
+    <p>No Face Detected!</p>
 {/if}
+
+<Webcam bind:canvas bind:error bind:hidden />
+
+<div class="w-full flex items-center">
+    <button onclick={() => (hidden = !hidden)} class="btn btn-xs btn-primary"
+        >{hidden ? "Show" : "Hide"} Camera
+    </button>
+
+    <p class="flex-1 text-right text-sm">
+        <a class="link" href="https://github.com/grantshandy/hamster-reaction">
+            &copy; 2025 Grant Handy
+        </a>
+        | Art:
+        <a class="link" href="https://www.instagram.com/almarts27/">
+            @almarts27
+        </a>
+    </p>
+</div>
