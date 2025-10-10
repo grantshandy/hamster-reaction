@@ -32,7 +32,7 @@ const calculateLinearExpressionIndex = (
   count: number,
 ): number => {
   if (!scores || scores.length === 0 || count < 1) {
-    return 1;
+    return count;
   }
 
   const topScore = scores[0];
@@ -43,10 +43,11 @@ const calculateLinearExpressionIndex = (
   }
 
   const difference = topScore - secondScore;
-  let scaledValue = (difference + BASELINE_BIAS) * SENSITIVITY;
+  const strongIndicator = Math.min(
+    Math.max(0, (difference + BASELINE_BIAS) * SENSITIVITY),
+    1,
+  );
 
-  const rawIndex = Math.min(Math.max(0, scaledValue), count - 1);
-  const intensityIndex = Math.ceil(rawIndex + 1);
-
-  return Math.min(Math.max(1, intensityIndex), count);
+  const idx = Math.round(count - strongIndicator * (count - 1));
+  return Math.min(Math.max(1, idx), count);
 };
