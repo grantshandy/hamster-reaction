@@ -6,8 +6,8 @@
 
     const load = async () => {
         try {
-            await faceapi.loadFaceExpressionModel("/models");
-            await faceapi.loadSsdMobilenetv1Model("/models");
+            await faceapi.loadFaceExpressionModel("models");
+            await faceapi.loadSsdMobilenetv1Model("models");
         } catch (e) {
             error = `${e}`;
         }
