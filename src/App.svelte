@@ -1,24 +1,27 @@
 <script lang="ts">
     import * as faceapi from "face-api.js";
     import Loaded from "./lib/Loaded.svelte";
+    import { onMount } from "svelte";
 
     let error: string | null = $state(null);
+    let loading = $state(true);
 
-    const load = async () => {
-        try {
-            await faceapi.loadFaceExpressionModel("models");
-            await faceapi.loadSsdMobilenetv1Model("models");
-        } catch (e) {
-            error = `${e}`;
-        }
-
-        if (
-            !faceapi.nets.faceExpressionNet.isLoaded ||
-            !faceapi.nets.ssdMobilenetv1.isLoaded
-        ) {
-            error = "Failed to load detection models";
-        }
-    };
+    onMount(() =>
+        faceapi
+            .loadFaceExpressionModel("models")
+            .then(() => faceapi.loadSsdMobilenetv1Model("models"))
+            .catch((e) => (error = `${e}`))
+            .then(() => {
+                if (
+                    !faceapi.nets.faceExpressionNet.isLoaded ||
+                    !faceapi.nets.ssdMobilenetv1.isLoaded
+                ) {
+                    error = "Failed to load detection models";
+                } else {
+                    loading = false;
+                }
+            }),
+    );
 </script>
 
 <main class="p-4 space-y-3 flex flex-col items-center">
@@ -43,9 +46,9 @@
         </div>
     {/if}
 
-    {#await load()}
+    {#if loading}
         <span class="loading loading-spinner loading-md"></span>
-    {:then}
+    {:else}
         <Loaded bind:error />
-    {/await}
+    {/if}
 </main>
