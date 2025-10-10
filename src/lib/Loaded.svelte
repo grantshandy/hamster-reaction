@@ -46,6 +46,8 @@
     onMount(run);
 </script>
 
+<p class="text-sm">Make faces at the camera :)</p>
+
 {#if url}
     <img src={`expressions/${url}`} alt="you as a hamster" />
 {:else}
